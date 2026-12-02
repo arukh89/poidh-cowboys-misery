@@ -131,6 +131,17 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:10px 16px 3
 </section>
 
 <section>
+  <h2>League context: every game since 2000</h2>
+  <p class="sub">Season records only tell part of the story, so we recomputed the pain from the game log itself: all 7,017 NFL games from the 2000–2025 seasons (nflverse game data). Definitions are plain: a one-score loss is a margin of 8 or fewer; a primetime loss is a Thursday/Monday kickoff or a 19:00+ ET start; a false-hope season is 12+ regular-season wins with zero playoff wins. The finding: Dallas is not the most-beaten team in football — it is the most-watched one. The Cowboys rank <strong>#1 of 32 in primetime losses (72)</strong> and <strong>#1 in false-hope seasons (4)</strong>, while ranking only #20 in one-score losses and #22 in total losses. The misery is exposure plus expectation, not volume.</p>
+  <div id="leagueCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0"></div>
+  <div style="overflow-x:auto"><table id="leagueTable"></table></div>
+  <h3 style="margin:20px 0 8px">The playoff losses, all ten</h3>
+  <p class="sub">Every Dallas playoff loss since 2000, from the game log. Seven of the ten were one-score games.</p>
+  <div style="overflow-x:auto"><table id="playoffTable"></table></div>
+  <p class="sub" id="primetimeNote"></p>
+</section>
+
+<section>
   <h2>Methodology &amp; honesty notes</h2>
   <p class="sub" style="margin-bottom:8px">Season records, playoff outcomes, and drought dates are factual and sourced below. Pain scores and the expectation model are transparent estimates built for this project — the rubric is published above so anyone can disagree productively. The 2026 season was in progress at the data cutoff and is excluded. No statistic in this app is presented as fact unless it appears in the sources.</p>
 </section>
@@ -142,6 +153,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:10px 16px 3
     <li>Last Super Bowl win / NFC Championship appearance: <a href="https://en.wikipedia.org/wiki/1995_Dallas_Cowboys_season">1995 Dallas Cowboys season</a>; <a href="https://www.profootballnetwork.com/last-time-dallas-cowboys-won-super-bowl/">Pro Football Network — last Cowboys Super Bowl win</a>.</li>
     <li>Signature moments (Dez Bryant catch, Crosby kick, 48–32 Wild Card, Parsons trade): <a href="https://www.dallascowboysloverfan.com/cowboys-vs-packers-quiz.html">Cowboys–Packers rivalry game log</a>; <a href="https://en.albat.com/lista/nfl-the-15-worst-seasons-for-the-dallas-cowboys-since-2000-shocking-collapses-injuries-and-missed-opportunities-20260402-0005.html">worst Cowboys seasons since 2000</a>.</li>
     <li>Championship &amp; playoff droughts: <a href="https://www.profootballnetwork.com/longest-super-bowl-droughts-in-nfl-2026/">Pro Football Network — longest Super Bowl droughts</a>; <a href="https://theanalyst.com/articles/longest-postseason-droughts-in-nfl-history">The Analyst — longest postseason droughts</a>; <a href="https://championshipdrought.com/">Championship Drought (all four leagues)</a>; <a href="https://www.sports-king.com/longest-championship-droughts-sports-4239/">Sports-King — most painful title droughts</a>.</li>
+    <li>Game-level league context: <a href="https://github.com/nflverse/nfldata">nflverse game data (games.csv, CC BY 4.0)</a> — 7,017 games, 2000–2025 seasons; counts recomputed for this app with the definitions stated in the league-context section.</li>
     <li>This project was built for <a href="https://poidh.xyz/base/bounty/1571">poidh bounty #1571 — “Quantify the misery of being a Dallas Cowboys fan”</a>.</li>
   </ul>
 </section>
@@ -301,6 +313,26 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:10px 16px 3
     html+='<tr'+(hl?' class="hl"':'')+'><td>'+r.f.team+'<br><small style="font-weight:normal">'+r.f.note+'</small></td><td>'+r.f.league+'</td><td>'+r.f.lastTitle+'</td><td>'+r.f.droughtYears+'</td><td>'+r.f.finalsLostInDrought+'</td><td>'+r.f.playoffDrought+'</td><td><b>'+r.score+'</b></td><td><div class="bar"><div class="'+(hl?'hl':'')+'" style="width:'+r.score+'%"></div></div></td></tr>';
   });
   document.getElementById('compareTable').innerHTML=html;
+
+  // League context from nflverse game log
+  const L=LEAGUE, R=L.dalRanks, D=L.dal;
+  const cards=[
+    [D.primetime_losses,'Primetime losses','#'+R.primetime_losses+' of 32'],
+    [D.false_hope_seasons,'False-hope seasons','#'+R.false_hope_seasons+' of 32'],
+    [D.one_score_losses,'One-score losses','#'+R.one_score_losses+' of 32'],
+    [D.playoff_losses,'Playoff losses','#'+R.playoff_losses+' of 32'],
+    [D.losses,'Total losses','#'+R.losses+' of 32']
+  ];
+  document.getElementById('leagueCards').innerHTML=cards.map(c=>'<div style="background:#f8fafc;border:1px solid #cfd9e4;border-radius:10px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:bold;color:var(--navy)">'+c[0]+'</div><div style="font-size:13px">'+c[1]+'</div><div style="font-size:12px;color:var(--muted)">rank '+c[2]+'</div></div>').join('');
+  function topRows(title,rows){return '<tr><th colspan="3" style="text-align:left;background:#eef2f7">'+title+'</th></tr>'+rows.map(r=>'<tr'+(r[0]==='DAL'?' style="font-weight:bold"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td></td></tr>').join('');}
+  document.getElementById('leagueTable').innerHTML='<tr><th>Team</th><th>Count</th><th></th></tr>'
+    + topRows('Most primetime losses since 2000',L.topPrimetime)
+    + topRows('Most false-hope seasons (12+ wins, no playoff win)',L.topFalseHope)
+    + topRows('Most one-score losses since 2000',L.topOneScore);
+  const TYPE={WC:'Wild Card',DIV:'Divisional',CON:'Conference',SB:'Super Bowl'};
+  document.getElementById('playoffTable').innerHTML='<tr><th>Date</th><th>Round</th><th>Opponent</th><th>Score</th><th>Margin</th></tr>'
+    + L.playoffLosses.map(p=>'<tr><td>'+p.date+'</td><td>'+(TYPE[p.type]||p.type)+'</td><td>'+(p.home?'vs ':'at ')+p.opp+'</td><td>'+p.opp_score+'–'+p.dal+'</td><td>'+p.margin+'</td></tr>').join('');
+  document.getElementById('primetimeNote').textContent='Beyond January: Dallas has lost '+L.primetimeOneScoreCount+' primetime games by one score since 2000 — national-window heartbreak is the weekly texture of the drought, not just its January endings.';
 })();
 </script>
 </body>
