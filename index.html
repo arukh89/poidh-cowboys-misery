@@ -315,13 +315,13 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:10px 16px 3
   document.getElementById('compareTable').innerHTML=html;
 
   // League context from nflverse game log
-  const L=LEAGUE, R=L.dalRanks, D=L.dal;
+  const L=LEAGUE, R=L.dalRanks, DAL=L.dal;
   const cards=[
-    [D.primetime_losses,'Primetime losses','#'+R.primetime_losses+' of 32'],
-    [D.false_hope_seasons,'False-hope seasons','#'+R.false_hope_seasons+' of 32'],
-    [D.one_score_losses,'One-score losses','#'+R.one_score_losses+' of 32'],
-    [D.playoff_losses,'Playoff losses','#'+R.playoff_losses+' of 32'],
-    [D.losses,'Total losses','#'+R.losses+' of 32']
+    [DAL.primetime_losses,'Primetime losses','#'+R.primetime_losses+' of 32'],
+    [DAL.false_hope_seasons,'False-hope seasons','#'+R.false_hope_seasons+' of 32'],
+    [DAL.one_score_losses,'One-score losses','#'+R.one_score_losses+' of 32'],
+    [DAL.playoff_losses,'Playoff losses','#'+R.playoff_losses+' of 32'],
+    [DAL.losses,'Total losses','#'+R.losses+' of 32']
   ];
   document.getElementById('leagueCards').innerHTML=cards.map(c=>'<div style="background:#f8fafc;border:1px solid #cfd9e4;border-radius:10px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:bold;color:var(--navy)">'+c[0]+'</div><div style="font-size:13px">'+c[1]+'</div><div style="font-size:12px;color:var(--muted)">rank '+c[2]+'</div></div>').join('');
   function topRows(title,rows){return '<tr><th colspan="3" style="text-align:left;background:#eef2f7">'+title+'</th></tr>'+rows.map(r=>'<tr'+(r[0]==='DAL'?' style="font-weight:bold"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td></td></tr>').join('');}
